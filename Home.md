@@ -71,7 +71,6 @@ The return value of the function is a hole identifier. This can be given to the 
 
 ---
 
-// Disconnects from DSM. Unmaps shared memory. Collects local process forks.
 **FUNC :** `void dsm_exit (void);`
 
 **ABOUT:** This function stops the shared memory session for a process. It sends a disconnect message to the arbiter, unmaps the shared memory space, and frees any memory allocated. Once called, the initializer may be called again to join another session. However, failing to call this will result in the entire shared memory system deadlocking. 
