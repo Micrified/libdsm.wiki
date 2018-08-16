@@ -28,7 +28,9 @@ typedef struct dsm_cfg {
     size_t map_size;        // Desired memory map size (page multiple).
 } dsm_cfg;
 ```
+
 Like before, the return value of the function is a pointer to the shared memory space. All write operations within the shared memory space are synchronized.
+
 ---
 
 **FUNC :** `int dsm_get_gid (void);`
