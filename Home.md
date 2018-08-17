@@ -59,7 +59,7 @@ Like before, the return value of the function is a pointer to the shared memory 
 
 **FUNC :** `int dsm_dig_hole (void *addr, size_t size);`
 
-**ABOUT:** This function allows the user to create a hole in the shared memory space. A hole is a region in the shared memory space that is *not* synchronized when written to. However, any accesses that overlap with synchronized memory space will result in the entire operation being synchronized. You can read more about this at the bottom of the page. 
+**ABOUT:** This function allows the user to create a hole in the shared memory space. A hole is a region in the shared memory space that is *not* synchronized when written to. Furthermore, any access that originates in a memory hole is not synchronized - even if it overlaps with a synchronized region! You can read more about this at the bottom of the page. 
 
 The return value of the function is a hole identifier. This can be given to the destructor function in order to remove the hole and restore synchronization to the shared space. 
 
@@ -85,5 +85,4 @@ There are a couple of important things to know when using memory holes.
 2. You may not create a hole outside the shared memory space. The program will quit if this is detected.
 3. You may not create a hole with a size of zero. The program will quit if this is detected. 
 
-Finally, given a 64-bit operating system, the largest type that can fit in the general purpose registers is 8 bytes. Given a memory hole with starting address A and size S, any access to regions > than (A + S - 8) will be synchronized. This is because the shared memory system does *not know* the width of the value being written the the shared space in the instruction. It can find out what the size was *after* you write it. But in order to be safe, it always assumes it will be the largest possible size before you perform the write. With this information, it *must* request synchronization access and perform a global access since the affected region overlaps with synchronized memory space. For this reason, I recommend padding the end of your holes with an extra 8 bytes for all 64-bit operating systems. 
-Finally, given a system with a register size of 8 bytes, any access to the shared memory space >= (
+Finally, given a 64-bit operating system, the largest type that can fit in the general purpose registers is 8 bytes. Given a memory hole with starting address A and size S, any access to regions that start between A and A + S are never synchronized. Therefore, an access starting at address A + S - 1 and spilling over into synchronized address space is not synchronized. The consequence of this is that inconsistencies *may* incur across the shared memory space. This is not desirably, but is a consequence of the shared memory system not knowing the width of a value being written to the shared space. 
